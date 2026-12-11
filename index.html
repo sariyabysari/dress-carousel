@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dress Carousel</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+</head>
+<body>
+
+  <div class="container">
+    <div class="swiper">
+      <!-- Slides are injected here by script.js -->
+      <div class="swiper-wrapper" id="swiperWrapper"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <!-- Dress details overlay -->
+    <div class="dress-info" id="dressInfo">
+      <div class="info-row"><strong>Code:</strong> <span id="info-code"></span></div>
+      <div class="info-row"><strong>Name:</strong> <span id="info-name"></span></div>
+      <div class="info-row"><strong>Material:</strong> <span id="info-material"></span></div>
+      <div class="info-row"><strong>Style:</strong> <span id="info-style"></span></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
