@@ -4,36 +4,82 @@ const infoName = document.getElementById('info-name');
 const infoMat = document.getElementById('info-material');
 const infoSty = document.getElementById('info-style');
 
-let swiper = null;
 let dresses = [];
+
+function showError(message) {
+  console.error(message);
+  wrapper.replaceChildren();
+
+  const slide = document.createElement('div');
+  slide.className = 'swiper-slide';
+  slide.textContent = message;
+  wrapper.appendChild(slide);
+}
+
+function isValidDress(dress) {
+  return dress
+    && typeof dress.id === 'string'
+    && typeof dress.file === 'string'
+    && typeof dress.name === 'string'
+    && typeof dress.material === 'string'
+    && typeof dress.style === 'string';
+}
 
 async function init() {
   try {
     const res = await fetch('data/images.json');
-    if (!res.ok) throw new Error('Could not load images.json');
+    if (!res.ok) {
+      throw new Error(`Could not load images.json (${res.status} ${res.statusText})`);
+    }
+
     dresses = await res.json();
+    if (!Array.isArray(dresses) || dresses.length === 0 || !dresses.every(isValidDress)) {
+      throw new Error('images.json contains invalid dress data');
+    }
   } catch (err) {
-    console.error(err);
-    wrapper.innerHTML = '<div class="swiper-slide">Error loading dress data.</div>';
+    showError('Error loading dress data.');
     return;
   }
 
-  // Build slides from JSON
-  wrapper.innerHTML = dresses.map((d, i) => `
-    <div class="swiper-slide" 
-         data-id="${d.id}" 
-         data-name="${d.name}" 
-         data-material="${d.material}" 
-         data-style="${d.style}">
-      <img src="images/${d.file}" alt="${d.name} ${d.material} ${d.style}" loading="lazy">
-    </div>
-  `).join('');
+  const fragments = document.createDocumentFragment();
 
-  // Initialize Swiper
-  swiper = new Swiper('.swiper', {
+  dresses.forEach((dress) => {
+    const slide = document.createElement('div');
+    slide.className = 'swiper-slide';
+
+    const image = document.createElement('img');
+    image.src = `images/${dress.file}`;
+    image.alt = `${dress.name}, ${dress.material}, ${dress.style}`;
+    image.loading = 'lazy';
+
+    slide.appendChild(image);
+    fragments.appendChild(slide);
+  });
+
+  wrapper.replaceChildren(fragments);
+
+  if (typeof Swiper !== 'function') {
+    showError('Error loading the carousel library.');
+    return;
+  }
+
+  const swiper = new Swiper('.swiper', {
     loop: true,
-    autoplay: { delay: 3000 },
-    pagination: { el: '.swiper-pagination' },
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+      pauseOnMouseEnter: true
+    },
+    pagination: {
+      el: '.swiper-pagination',
+      clickable: true
+    },
+    keyboard: {
+      enabled: true
+    },
+    a11y: {
+      enabled: true
+    },
     slidesPerView: 1,
     spaceBetween: 10,
     on: {
@@ -45,7 +91,10 @@ async function init() {
 
 function updateInfo(index) {
   const slide = dresses[index];
-  if (!slide) return;
+  if (!slide) {
+    return;
+  }
+
   infoCode.textContent = slide.id;
   infoName.textContent = slide.name;
   infoMat.textContent = slide.material;
