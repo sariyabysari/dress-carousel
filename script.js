@@ -48,7 +48,7 @@ async function init() {
     slide.className = 'swiper-slide';
 
     const image = document.createElement('img');
-    image.src = `images/${dress.file}`;
+    image.src = `images/${dress.file}?v=2`;
     image.alt = `${dress.name}, ${dress.material}, ${dress.style}`;
     image.loading = 'lazy';
 
