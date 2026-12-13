@@ -1,0 +1,47 @@
+[
+  {
+    "productType": "Contemporary Ethnic Wear",
+    "styles": [
+      "Ethnic Gown",
+      "Indo-Western Dress",
+      "Jacket Style Suit",
+      "Kurti"
+    ]
+  },
+  {
+    "productType": "Lehenga",
+    "styles": [
+      "A-Line Lehenga",
+      "Bridal Lehenga",
+      "Circular Lehenga",
+      "Mermaid Lehenga",
+      "Sharara Lehenga"
+    ]
+  },
+  {
+    "productType": "Salwar Suits",
+    "styles": [
+      "Anarkali Suit",
+      "Churidar Suit",
+      "Palazzo Suit",
+      "Patiala Suit",
+      "Punjabi Suit",
+      "Sharara Suit",
+      "Straight Cut Suit"
+    ]
+  },
+  {
+    "productType": "Sarees",
+    "styles": [
+      "Banarasi Saree",
+      "Bandhani Saree",
+      "Chanderi Saree",
+      "Kanjeevaram Saree",
+      "Kasavu Saree",
+      "Mysore Silk Saree",
+      "Paithani Saree",
+      "Patola Saree",
+      "Sambalpuri Saree"
+    ]
+  }
+]

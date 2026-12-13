@@ -1,9 +1,10 @@
 [
   {
     "id": "DR-001",
-    "file": "dress-01.png",
-    "name": "Floral Midi",
-    "material": "Cotton Blend",
-    "style": "Casual"
+    "file": "Sarees/Banarasi Saree/dress-01.png",
+    "imageVersion": "70797941d3ea",
+    "productType": "Sarees",
+    "style": "Banarasi Saree",
+    "material": "Cotton Blend"
   }
 ]

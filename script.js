@@ -1,10 +1,17 @@
 const wrapper = document.getElementById('swiperWrapper');
 const infoCode = document.getElementById('info-code');
-const infoName = document.getElementById('info-name');
+const infoProductType = document.getElementById('info-product-type');
 const infoMat = document.getElementById('info-material');
 const infoSty = document.getElementById('info-style');
+const productTypeList = document.getElementById('productTypeList');
+const styleList = document.getElementById('styleList');
+const productCount = document.getElementById('productCount');
 
 let dresses = [];
+let categories = [];
+let swiper = null;
+let selectedProductType = 'All';
+let selectedStyle = 'All';
 
 function showError(message) {
   console.error(message);
@@ -16,40 +23,131 @@ function showError(message) {
   wrapper.appendChild(slide);
 }
 
+function createButton(label, value, selected, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'category-button';
+  button.textContent = label;
+  button.dataset.value = value;
+  button.setAttribute('aria-pressed', String(selected));
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function buildCategoryBrowser() {
+  const productTypes = categories.map(category => category.productType);
+  productTypeList.replaceChildren(
+    createButton('All', 'All', selectedProductType === 'All', () => selectProductType('All'))
+  );
+
+  productTypes.forEach(productType => {
+    productTypeList.appendChild(
+      createButton(productType, productType, selectedProductType === productType, () => selectProductType(productType))
+    );
+  });
+
+  renderStyleButtons();
+}
+
+function renderStyleButtons() {
+  const selectedCategory = categories.find(category => category.productType === selectedProductType);
+  const styles = selectedProductType === 'All'
+    ? [...new Set(categories.flatMap(category => category.styles))].sort()
+    : selectedCategory?.styles ?? [];
+
+  styleList.replaceChildren(
+    createButton('All Styles', 'All', selectedStyle === 'All', () => selectStyle('All'))
+  );
+
+  styles.forEach(style => {
+    styleList.appendChild(
+      createButton(style, style, selectedStyle === style, () => selectStyle(style))
+    );
+  });
+}
+
+function selectProductType(productType) {
+  selectedProductType = productType;
+  selectedStyle = 'All';
+  buildCategoryBrowser();
+  renderSelectedProducts();
+}
+
+function selectStyle(style) {
+  selectedStyle = style;
+  renderStyleButtons();
+  renderSelectedProducts();
+}
+
 function isValidDress(dress) {
   return dress
     && typeof dress.id === 'string'
     && typeof dress.file === 'string'
-    && typeof dress.name === 'string'
+    && typeof dress.imageVersion === 'string'
+    && typeof dress.productType === 'string'
     && typeof dress.material === 'string'
     && typeof dress.style === 'string';
 }
 
 async function init() {
   try {
-    const res = await fetch('data/images.json');
-    if (!res.ok) {
-      throw new Error(`Could not load images.json (${res.status} ${res.statusText})`);
+    const [dressesResponse, categoriesResponse] = await Promise.all([
+      fetch('data/images.json'),
+      fetch('data/categories.json')
+    ]);
+
+    if (!dressesResponse.ok) {
+      throw new Error(`Could not load images.json (${dressesResponse.status} ${dressesResponse.statusText})`);
     }
 
-    dresses = await res.json();
-    if (!Array.isArray(dresses) || dresses.length === 0 || !dresses.every(isValidDress)) {
+    if (!categoriesResponse.ok) {
+      throw new Error(`Could not load categories.json (${categoriesResponse.status} ${categoriesResponse.statusText})`);
+    }
+
+    [dresses, categories] = await Promise.all([
+      dressesResponse.json(),
+      categoriesResponse.json()
+    ]);
+
+    if (!Array.isArray(dresses) || !dresses.every(isValidDress)) {
       throw new Error('images.json contains invalid dress data');
     }
+
+    if (!Array.isArray(categories) || categories.length === 0) {
+      throw new Error('categories.json contains invalid category data');
+    }
   } catch (err) {
-    showError('Error loading dress data.');
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('Error loading dress data:', err);
+    showError(`Error loading dress data: ${message}`);
     return;
   }
 
+  buildCategoryBrowser();
+
+  if (typeof Swiper !== 'function') {
+    showError('Error loading the carousel library.');
+    return;
+  }
+
+  renderSelectedProducts();
+}
+
+function renderSelectedProducts() {
+  const filteredDresses = dresses.filter(dress =>
+    (selectedProductType === 'All' || dress.productType === selectedProductType)
+    && (selectedStyle === 'All' || dress.style === selectedStyle)
+  );
+
   const fragments = document.createDocumentFragment();
 
-  dresses.forEach((dress) => {
+  filteredDresses.forEach(dress => {
     const slide = document.createElement('div');
     slide.className = 'swiper-slide';
 
     const image = document.createElement('img');
-    image.src = `images/${dress.file}?v=3`;
-    image.alt = `${dress.name}, ${dress.material}, ${dress.style}`;
+    image.src = `images/${dress.file}?v=${encodeURIComponent(dress.imageVersion)}`;
+    image.alt = `${dress.productType}, ${dress.style}, ${dress.material}`;
     image.loading = 'lazy';
 
     slide.appendChild(image);
@@ -57,13 +155,19 @@ async function init() {
   });
 
   wrapper.replaceChildren(fragments);
+  productCount.textContent = `${filteredDresses.length} ${filteredDresses.length === 1 ? 'product' : 'products'}`;
 
-  if (typeof Swiper !== 'function') {
-    showError('Error loading the carousel library.');
+  if (swiper) {
+    swiper.destroy(true, true);
+    swiper = null;
+  }
+
+  if (filteredDresses.length === 0) {
+    updateInfo(null);
     return;
   }
 
-  const swiper = new Swiper('.swiper', {
+  swiper = new Swiper('.swiper', {
     loop: true,
     autoplay: {
       delay: 3000,
@@ -87,20 +191,23 @@ async function init() {
     slidesPerView: 1,
     spaceBetween: 10,
     on: {
-      init: () => updateInfo(swiper.realIndex),
-      slideChange: () => updateInfo(swiper.realIndex)
+      init: () => updateInfo(filteredDresses[swiper.realIndex]),
+      slideChange: () => updateInfo(filteredDresses[swiper.realIndex])
     }
   });
 }
 
-function updateInfo(index) {
-  const slide = dresses[index];
+function updateInfo(slide) {
   if (!slide) {
+    infoCode.textContent = '';
+    infoProductType.textContent = '';
+    infoMat.textContent = '';
+    infoSty.textContent = '';
     return;
   }
 
   infoCode.textContent = slide.id;
-  infoName.textContent = slide.name;
+  infoProductType.textContent = slide.productType;
   infoMat.textContent = slide.material;
   infoSty.textContent = slide.style;
 }

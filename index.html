@@ -4,28 +4,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dress Carousel</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 </head>
 <body>
 
   <div class="container">
+    <nav class="category-browser" aria-label="Browse dresses by category">
+      <div class="category-heading">
+        <h1>Browse Collection</h1>
+        <span id="productCount" class="product-count" aria-live="polite"></span>
+      </div>
+      <div id="productTypeList" class="category-list"></div>
+      <div id="styleList" class="style-list" aria-label="Styles"></div>
+    </nav>
+
     <div class="swiper">
       <div class="swiper-wrapper" id="swiperWrapper"></div>
       <div class="swiper-pagination"></div>
-      <button class="swiper-button-prev" type="button" aria-label="Previous dress"></button>
-      <button class="swiper-button-next" type="button" aria-label="Next dress"></button>
+      <button class="swiper-button-prev" type="button" aria-label="Previous dress">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+      <button class="swiper-button-next" type="button" aria-label="Next dress">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+      </button>
     </div>
 
     <div class="dress-info" id="dressInfo" aria-live="polite">
-      <div class="info-row"><strong>Code:</strong> <span id="info-code"></span></div>
-      <div class="info-row"><strong>Name:</strong> <span id="info-name"></span></div>
-      <div class="info-row"><strong>Material:</strong> <span id="info-material"></span></div>
+      <div class="info-row"><strong>Product Type:</strong> <span id="info-product-type"></span></div>
       <div class="info-row"><strong>Style:</strong> <span id="info-style"></span></div>
+      <div class="info-row"><strong>Code:</strong> <span id="info-code"></span></div>
+      <div class="info-row"><strong>Material:</strong> <span id="info-material"></span></div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

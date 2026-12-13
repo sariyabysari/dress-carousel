@@ -12,18 +12,29 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## Add or update a dress
+## Add or update a product
 
-1. Add the dress image to `images/`.
-2. Add a JSON file in `data/meta/` with this shape:
+Use this two-level structure:
+
+```text
+data/meta/<Product Type>/<Style>/<code>.json
+images/<Product Type>/<Style>/<image-file>
+```
+
+For example:
+
+```text
+data/meta/Sarees/Banarasi Saree/DR-001.json
+images/Sarees/Banarasi Saree/dress-01.png
+```
+
+The product type and style are inferred from the folder names. Add only the manually maintained fields:
 
    ```json
    {
      "id": "DR-002",
      "file": "dress-02.jpg",
-     "name": "Example Dress",
-     "material": "Cotton",
-     "style": "Casual"
+     "material": "Cotton"
    }
    ```
 
@@ -33,7 +44,17 @@ Then visit `http://localhost:8000`.
    node build-json.js
    ```
 
-The generator validates required fields and exits with a failure status if any metadata file is invalid. The generated `data/images.json` file is what the browser loads.
+The generator validates required fields, image paths, and duplicate product codes. It exits with a failure status if any metadata file is invalid. The generated `data/images.json` file is what the browser loads.
+
+## Browse the collection
+
+The page builds a two-level browser from `data/images.json`:
+
+1. Choose a product type, such as **Sarees**.
+2. Choose a style, such as **Banarasi Saree**.
+3. The carousel shows only products in that leaf category.
+
+Use **All** or **All Styles** to return to the complete collection.
 
 ## Project structure
 
@@ -41,9 +62,10 @@ The generator validates required fields and exits with a failure status if any m
 - `style.css` - layout and responsive styling
 - `script.js` - data loading, slide rendering, and carousel behavior
 - `build-json.js` - validates and combines metadata files
-- `data/meta/` - source metadata for individual dresses
-- `data/images.json` - generated metadata consumed by the browser
-- `images/` - dress images
+- `data/meta/<Product Type>/<Style>/` - source metadata; folders populate product type and style
+- `data/images.json` - generated product metadata consumed by the browser
+- `data/categories.json` - generated category and style menu structure
+- `images/<Product Type>/<Style>/` - product images
 
 ## Verification performed
 
