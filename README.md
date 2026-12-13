@@ -81,5 +81,5 @@ Use **All** or **All Styles** to return to the complete collection.
 - Add a `package.json` with repeatable scripts and pinned dependencies.
 - Bundle Swiper locally instead of relying on a CDN so the app works without a third-party request.
 - Validate that each metadata file references an existing image and reject duplicate IDs.
-- Add explicit previous/next controls and a reduced-motion preference for autoplay.
+- Add a reduced-motion preference and a user control for autoplay.
 - Add image dimensions or responsive image variants to reduce layout shifts and transfer size.
