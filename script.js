@@ -92,8 +92,8 @@ function isValidDress(dress) {
 async function init() {
   try {
     const [dressesResponse, categoriesResponse] = await Promise.all([
-      fetch('data/images.json'),
-      fetch('data/categories.json')
+      fetch('data/images.json', { cache: 'no-store' }),
+      fetch('data/categories.json', { cache: 'no-store' })
     ]);
 
     if (!dressesResponse.ok) {
