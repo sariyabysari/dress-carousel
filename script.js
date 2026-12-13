@@ -141,14 +141,18 @@ function renderSelectedProducts() {
 
   const fragments = document.createDocumentFragment();
 
-  filteredDresses.forEach(dress => {
+  filteredDresses.forEach((dress, index) => {
     const slide = document.createElement('div');
     slide.className = 'swiper-slide';
 
     const image = document.createElement('img');
     image.src = `images/${dress.file}?v=${encodeURIComponent(dress.imageVersion)}`;
     image.alt = `${dress.productType}, ${dress.style}, ${dress.material}`;
-    image.loading = 'lazy';
+    image.loading = index === 0 ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    if (index === 0) {
+      image.fetchPriority = 'high';
+    }
 
     slide.appendChild(image);
     fragments.appendChild(slide);

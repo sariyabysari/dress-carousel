@@ -6,6 +6,8 @@ A lightweight, responsive dress gallery that loads product metadata from JSON an
 
 Because the app fetches JSON with the browser Fetch API, serve it over HTTP rather than opening `index.html` directly.
 
+The build script requires `ffmpeg` to convert PNG and JPEG images to WebP.
+
 ```bash
 python -m http.server 8000
 ```
@@ -38,13 +40,13 @@ The product type and style are inferred from the folder names. Add only the manu
    }
    ```
 
-3. Generate the combined data file:
+3. Convert images and generate the combined data files:
 
    ```bash
    node build-json.js
    ```
 
-The generator validates required fields, image paths, and duplicate product codes. It exits with a failure status if any metadata file is invalid. The generated `data/images.json` file is what the browser loads.
+The generator converts PNG/JPEG files to WebP, updates metadata to reference the WebP file, validates required fields, image paths, and duplicate product codes, and exits with a failure status if any metadata file is invalid. It skips conversion when the WebP file is already newer. The generated `data/images.json` and `data/categories.json` files are what the browser loads.
 
 ## Browse the collection
 
