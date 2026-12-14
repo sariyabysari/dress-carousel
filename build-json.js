@@ -1,25 +1,24 @@
-// build-json.js
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 
-const META_DIR = path.join(__dirname, 'data', 'meta');
+const IMAGE_DIR = path.join(__dirname, 'images');
 const OUT_FILE = path.join(__dirname, 'data', 'images.json');
 const CATEGORIES_OUT_FILE = path.join(__dirname, 'data', 'categories.json');
-const IMAGE_DIR = path.join(__dirname, 'images');
-const REQUIRED_FIELDS = ['id', 'file', 'material'];
+const REQUIRED_FIELDS = ['id', 'material'];
+const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 const CONVERTIBLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg']);
 
-function getMetaFiles(directory) {
+function getFiles(directory, predicate) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const entryPath = path.join(directory, entry.name);
 
     if (entry.isDirectory()) {
-      return getMetaFiles(entryPath);
+      return getFiles(entryPath, predicate);
     }
 
-    return entry.isFile() && entry.name.endsWith('.json') ? [entryPath] : [];
+    return entry.isFile() && predicate(entry.name) ? [entryPath] : [];
   });
 }
 
@@ -41,38 +40,55 @@ function getCategories(directory) {
     });
 }
 
-function getImageFiles(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const entryPath = path.join(directory, entry.name);
+function findProductImage(metadataPath) {
+  const directory = path.dirname(metadataPath);
+  const baseName = path.basename(metadataPath, '.json');
+  const matchingImages = fs.readdirSync(directory, { withFileTypes: true })
+    .filter(entry => entry.isFile()
+      && path.parse(entry.name).name === baseName
+      && IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase()))
+    .map(entry => path.join(directory, entry.name));
+  const sourceImages = matchingImages.filter(filePath =>
+    CONVERTIBLE_EXTENSIONS.has(path.extname(filePath).toLowerCase())
+  );
 
-    if (entry.isDirectory()) {
-      return getImageFiles(entryPath);
-    }
-
-    return entry.isFile() && CONVERTIBLE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())
-      ? [entryPath]
-      : [];
-  });
-}
-
-function convertImages() {
-  const ffmpeg = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
-  if (ffmpeg.status !== 0) {
-    throw new Error('ffmpeg is required to convert images to WebP. Install ffmpeg and try again.');
+  if (sourceImages.length > 1) {
+    throw new Error(`Multiple source images match ${path.relative(IMAGE_DIR, metadataPath)}.`);
   }
 
-  const convertedFiles = new Map();
+  return sourceImages[0] || matchingImages.find(filePath =>
+    path.extname(filePath).toLowerCase() === '.webp'
+  );
+}
 
-  for (const sourcePath of getImageFiles(IMAGE_DIR)) {
-    const outputPath = `${sourcePath.slice(0, -path.extname(sourcePath).length)}.webp`;
-    const sourceStats = fs.statSync(sourcePath);
+function getOutputImage(sourcePath) {
+  return CONVERTIBLE_EXTENSIONS.has(path.extname(sourcePath).toLowerCase())
+    ? `${sourcePath.slice(0, -path.extname(sourcePath).length)}.webp`
+    : sourcePath;
+}
+
+function convertImages(products) {
+  const convertibleProducts = products.filter(product =>
+    CONVERTIBLE_EXTENSIONS.has(path.extname(product.sourcePath).toLowerCase())
+  );
+
+  if (convertibleProducts.length > 0) {
+    const ffmpeg = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
+    if (ffmpeg.error || ffmpeg.status !== 0) {
+      throw new Error('ffmpeg is required to convert images to WebP. Install ffmpeg and try again.');
+    }
+  }
+
+  for (const product of convertibleProducts) {
+    const outputPath = getOutputImage(product.sourcePath);
+    const sourceStats = fs.statSync(product.sourcePath);
     const outputStats = fs.existsSync(outputPath) ? fs.statSync(outputPath) : null;
 
     if (!outputStats || sourceStats.mtimeMs > outputStats.mtimeMs) {
       const result = spawnSync('ffmpeg', [
         '-y',
         '-i',
-        sourcePath,
+        product.sourcePath,
         '-c:v',
         'libwebp',
         '-quality',
@@ -82,130 +98,127 @@ function convertImages() {
         outputPath
       ], { encoding: 'utf8' });
 
-      if (result.status !== 0) {
-        throw new Error(`Could not convert ${path.relative(IMAGE_DIR, sourcePath)} to WebP: ${result.stderr.trim()}`);
+      if (result.error || result.status !== 0) {
+        const detail = result.stderr ? `: ${result.stderr.trim()}` : '';
+        throw new Error(`Could not convert ${path.relative(IMAGE_DIR, product.sourcePath)} to WebP${detail}`);
       }
 
-      console.log(`✅  Converted ${path.relative(IMAGE_DIR, sourcePath)} to WebP.`);
-    }
-
-    convertedFiles.set(
-      path.relative(IMAGE_DIR, sourcePath).split(path.sep).join('/'),
-      path.relative(IMAGE_DIR, outputPath).split(path.sep).join('/')
-    );
-  }
-
-  return convertedFiles;
-}
-
-function updateMetadataFiles(files, convertedFiles) {
-  for (const filePath of files) {
-    const relativeDirectory = path.relative(META_DIR, path.dirname(filePath));
-    const folderParts = relativeDirectory.split(path.sep);
-
-    if (folderParts.length !== 2) {
-      continue;
-    }
-
-    const content = fs.readFileSync(filePath, 'utf-8');
-    const meta = JSON.parse(content);
-    const sourceFile = [...folderParts, meta.file].join('/');
-    const convertedFile = convertedFiles.get(sourceFile);
-
-    if (convertedFile) {
-      meta.file = path.basename(convertedFile);
-      fs.writeFileSync(filePath, `${JSON.stringify(meta, null, 2)}\n`);
+      console.log(`✅  Converted ${path.relative(IMAGE_DIR, product.sourcePath)} to WebP.`);
     }
   }
 }
 
 function main() {
-  const files = getMetaFiles(META_DIR);
-  const categories = getCategories(META_DIR);
-  let convertedFiles;
+  const categories = getCategories(IMAGE_DIR);
+  const metadataFiles = getFiles(IMAGE_DIR, name => name.endsWith('.json'));
+  const imageFiles = getFiles(IMAGE_DIR, name =>
+    IMAGE_EXTENSIONS.has(path.extname(name).toLowerCase())
+  );
+  const metadataPaths = new Set(metadataFiles);
+  const products = [];
+  const ids = new Set();
+  let hasErrors = false;
+
+  for (const metadataPath of metadataFiles) {
+    const relativeDirectory = path.relative(IMAGE_DIR, path.dirname(metadataPath));
+    const folderParts = relativeDirectory.split(path.sep);
+    const relativeMetadataPath = path.relative(IMAGE_DIR, metadataPath);
+
+    if (folderParts.length !== 2) {
+      console.error(`❌  Skipping ${relativeMetadataPath}: expected Product Type / Style folders`);
+      hasErrors = true;
+      continue;
+    }
+
+    let meta;
+    try {
+      meta = JSON.parse(fs.readFileSync(metadataPath, 'utf-8'));
+    } catch (error) {
+      console.error(`❌  Invalid JSON in ${relativeMetadataPath}: ${error.message}`);
+      hasErrors = true;
+      continue;
+    }
+
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+      console.error(`❌  Skipping ${relativeMetadataPath}: metadata must be a JSON object`);
+      hasErrors = true;
+      continue;
+    }
+
+    const missingFields = REQUIRED_FIELDS.filter(field =>
+      typeof meta[field] !== 'string' || !meta[field].trim()
+    );
+
+    if (missingFields.length > 0) {
+      console.error(`❌  Skipping ${relativeMetadataPath}: missing or invalid field(s): ${missingFields.join(', ')}`);
+      hasErrors = true;
+      continue;
+    }
+
+    if (ids.has(meta.id)) {
+      console.error(`❌  Skipping ${relativeMetadataPath}: duplicate product code: ${meta.id}`);
+      hasErrors = true;
+      continue;
+    }
+
+    let sourcePath;
+    try {
+      sourcePath = findProductImage(metadataPath);
+    } catch (error) {
+      console.error(`❌  Skipping ${relativeMetadataPath}: ${error.message}`);
+      hasErrors = true;
+      continue;
+    }
+
+    if (!sourcePath) {
+      console.error(`❌  Skipping ${relativeMetadataPath}: no image with the same filename was found`);
+      hasErrors = true;
+      continue;
+    }
+
+    ids.add(meta.id);
+    products.push({ meta, folderParts, sourcePath });
+  }
+
+  for (const imagePath of imageFiles) {
+    const metadataPath = `${imagePath.slice(0, -path.extname(imagePath).length)}.json`;
+    if (!metadataPaths.has(metadataPath)) {
+      console.error(`❌  Image has no matching sidecar: ${path.relative(IMAGE_DIR, imagePath)}`);
+      hasErrors = true;
+    }
+  }
+
+  if (hasErrors) {
+    process.exitCode = 1;
+    return;
+  }
 
   try {
-    convertedFiles = convertImages();
-    updateMetadataFiles(files, convertedFiles);
+    convertImages(products);
   } catch (error) {
     console.error(`❌  ${error.message}`);
     process.exitCode = 1;
     return;
   }
 
-  const dresses = [];
-  const ids = new Set();
-  let hasErrors = false;
+  const dresses = products.map(({ meta, folderParts, sourcePath }) => {
+    const imagePath = getOutputImage(sourcePath);
+    const relativeImagePath = path.relative(IMAGE_DIR, imagePath).split(path.sep).join('/');
+    const imageVersion = crypto
+      .createHash('sha256')
+      .update(fs.readFileSync(imagePath))
+      .digest('hex')
+      .slice(0, 12);
 
-  for (const filePath of files) {
-    const relativeDirectory = path.relative(META_DIR, path.dirname(filePath));
-    const folderParts = relativeDirectory.split(path.sep);
-    const file = path.relative(META_DIR, filePath);
-    const content = fs.readFileSync(filePath, 'utf-8');
-
-    if (folderParts.length !== 2) {
-      console.error(`❌  Skipping ${file}: metadata must be inside Product Type / Style folders`);
-      hasErrors = true;
-      continue;
-    }
-
-    try {
-      const meta = JSON.parse(content);
-      const missingFields = REQUIRED_FIELDS.filter(field => typeof meta[field] !== 'string' || !meta[field].trim());
-
-      if (missingFields.length > 0) {
-        console.error(`❌  Skipping ${file}: missing or invalid field(s): ${missingFields.join(', ')}`);
-        hasErrors = true;
-        continue;
-      }
-
-      if (path.basename(meta.file) !== meta.file) {
-        console.error(`❌  Skipping ${file}: file must be an image filename, not a path`);
-        hasErrors = true;
-        continue;
-      }
-
-      if (ids.has(meta.id)) {
-        console.error(`❌  Skipping ${file}: duplicate product code: ${meta.id}`);
-        hasErrors = true;
-        continue;
-      }
-
-      const imageFile = path.join(...folderParts, meta.file);
-      const imagePath = path.join(IMAGE_DIR, imageFile);
-      if (!fs.existsSync(imagePath)) {
-        console.error(`❌  Skipping ${file}: image not found: ${imageFile}`);
-        hasErrors = true;
-        continue;
-      }
-
-      const imageVersion = crypto
-        .createHash('sha256')
-        .update(fs.readFileSync(imagePath))
-        .digest('hex')
-        .slice(0, 12);
-
-      ids.add(meta.id);
-      dresses.push({
-        id: meta.id,
-        file: imageFile.split(path.sep).join('/'),
-        imageVersion,
-        productType: folderParts[0],
-        style: folderParts[1],
-        material: meta.material
-      });
-    } catch (e) {
-      console.error(`❌  Invalid JSON in ${file}:`, e.message);
-      hasErrors = true;
-    }
-  }
-
-  dresses.sort((a, b) => a.id.localeCompare(b.id));
-
-  if (hasErrors) {
-    process.exitCode = 1;
-    return;
-  }
+    return {
+      id: meta.id,
+      file: relativeImagePath,
+      imageVersion,
+      productType: folderParts[0],
+      style: folderParts[1],
+      material: meta.material
+    };
+  }).sort((a, b) => a.id.localeCompare(b.id));
 
   fs.writeFileSync(OUT_FILE, JSON.stringify(dresses, null, 2));
   fs.writeFileSync(CATEGORIES_OUT_FILE, JSON.stringify(categories, null, 2));

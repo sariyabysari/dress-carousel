@@ -18,37 +18,36 @@ Then visit `http://localhost:8000`.
 
 ## Add or update a product
 
-Use this two-level structure:
+Store each product's JSON sidecar beside its image:
 
 ```text
-data/meta/<Product Type>/<Style>/<code>.json
-images/<Product Type>/<Style>/<image-file>
+images/<Product Type>/<Style>/<image-name>.jpg
+images/<Product Type>/<Style>/<image-name>.json
 ```
 
 For example:
 
 ```text
-data/meta/Sarees/Banarasi Saree/DR-001.json
 images/Sarees/Banarasi Saree/dress-01.png
+images/Sarees/Banarasi Saree/dress-01.json
 ```
 
-The product type and style are inferred from the folder names. Add only the manually maintained fields:
+The product type and style come from the folders. The sidecar filename must match the image filename, and its JSON contains that product's code and material:
 
-   ```json
-   {
-     "id": "DR-002",
-     "file": "dress-02.jpg",
-     "material": "Cotton"
-   }
-   ```
+```json
+{
+  "id": "DR-001",
+  "material": "Cotton Blend"
+}
+```
 
-3. Convert images and generate the combined data files:
+Convert PNG/JPEG images and generate the combined data files:
 
-   ```bash
-   node build-json.js
-   ```
+```bash
+node build-json.js
+```
 
-The generator converts PNG/JPEG files to WebP, updates metadata to reference the WebP file, validates required fields, image paths, and duplicate product codes, and exits with a failure status if any metadata file is invalid. It skips conversion when the WebP file is already newer. The generated `data/images.json` and `data/categories.json` files are what the browser loads.
+The generator converts PNG/JPEG files to WebP, validates that each image has a matching sidecar and unique product code, and generates `data/images.json` and `data/categories.json` for the site. It skips conversion when the WebP file is already newer. Category and style folders under `images/` are included even when empty.
 
 ## Browse the collection
 
@@ -66,11 +65,11 @@ Pinch or double-tap an image to zoom in, then drag to inspect details. Autoplay 
 - `index.html` - page structure and external carousel dependency
 - `style.css` - layout and responsive styling
 - `script.js` - data loading, slide rendering, and carousel behavior
-- `build-json.js` - validates and combines metadata files
-- `data/meta/<Product Type>/<Style>/` - source metadata; folders populate product type and style
+- `build-json.js` - validates image sidecars, optimizes images, and generates site data
+- `images/<Product Type>/<Style>/<image-name>.json` - per-product sidecar metadata
 - `data/images.json` - generated product metadata consumed by the browser
 - `data/categories.json` - generated category and style menu structure
-- `images/<Product Type>/<Style>/` - product images
+- `images/<Product Type>/<Style>/` - product images and their sidecars
 - `assets/sariya-mark.png` - SariyaBySari emblem used in the page header
 
 ## Verification performed
@@ -81,9 +80,8 @@ Pinch or double-tap an image to zoom in, then drag to inspect details. Autoplay 
 
 ## Suggested improvements
 
-- Add automated tests for metadata generation and browser behavior.
+- Add automated tests for sidecar validation and browser behavior.
 - Add a `package.json` with repeatable scripts and pinned dependencies.
 - Bundle Swiper locally instead of relying on a CDN so the app works without a third-party request.
-- Validate that each metadata file references an existing image and reject duplicate IDs.
 - Add a reduced-motion preference and a user control for autoplay.
 - Add image dimensions or responsive image variants to reduce layout shifts and transfer size.
