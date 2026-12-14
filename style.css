@@ -112,6 +112,10 @@ body {
   display: block;
 }
 
+.swiper-zoom-container {
+  cursor: zoom-in;
+}
+
 .dress-info {
   width: min(100%, 980px);
   margin-top: 16px;

@@ -154,7 +154,10 @@ function renderSelectedProducts() {
       image.fetchPriority = 'high';
     }
 
-    slide.appendChild(image);
+    const zoomContainer = document.createElement('div');
+    zoomContainer.className = 'swiper-zoom-container';
+    zoomContainer.appendChild(image);
+    slide.appendChild(zoomContainer);
     fragments.appendChild(slide);
   });
 
@@ -186,6 +189,9 @@ function renderSelectedProducts() {
       prevEl: '.swiper-button-prev',
       nextEl: '.swiper-button-next'
     },
+    zoom: {
+      maxRatio: 3
+    },
     keyboard: {
       enabled: true
     },
@@ -195,8 +201,15 @@ function renderSelectedProducts() {
     slidesPerView: 1,
     spaceBetween: 10,
     on: {
-      init: () => updateInfo(filteredDresses[swiper.realIndex]),
-      slideChange: () => updateInfo(filteredDresses[swiper.realIndex])
+      init: instance => updateInfo(filteredDresses[instance.realIndex]),
+      slideChange: instance => updateInfo(filteredDresses[instance.realIndex]),
+      zoomChange: (instance, scale) => {
+        if (scale > 1) {
+          instance.autoplay.pause();
+        } else {
+          instance.autoplay.resume();
+        }
+      }
     }
   });
 }

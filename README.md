@@ -57,6 +57,7 @@ The page builds a two-level browser from `data/images.json`:
 3. The carousel shows only products in that leaf category.
 
 Use **All** or **All Styles** to return to the complete collection.
+Pinch or double-tap an image to zoom in, then drag to inspect details. Autoplay pauses while zoomed.
 
 ## Project structure
 
