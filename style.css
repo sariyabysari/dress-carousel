@@ -18,6 +18,26 @@ body {
   overflow-x: hidden;
 }
 
+.site-brand {
+  width: min(100%, 980px);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.site-brand h1 {
+  color: #5a3d20;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 5vw, 42px);
+  letter-spacing: 0.04em;
+}
+
+.site-brand p {
+  margin-top: 4px;
+  color: #71522c;
+  font-size: clamp(14px, 2.4vw, 18px);
+  font-style: italic;
+}
+
 .category-browser {
   width: min(100%, 980px);
   max-width: 100%;
@@ -37,7 +57,7 @@ body {
   margin-bottom: 12px;
 }
 
-.category-heading h1 {
+.category-heading h2 {
   font-size: clamp(20px, 3vw, 28px);
 }
 

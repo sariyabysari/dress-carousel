@@ -1,4 +1,6 @@
-# Dress Carousel
+# SariyaBySari
+
+*Threads of Gold, Elegance untold ©*
 
 A lightweight, responsive dress gallery that loads product metadata from JSON and displays it in a [Swiper](https://swiperjs.com/) carousel.
 
