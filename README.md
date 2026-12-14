@@ -71,6 +71,7 @@ Pinch or double-tap an image to zoom in, then drag to inspect details. Autoplay 
 - `data/images.json` - generated product metadata consumed by the browser
 - `data/categories.json` - generated category and style menu structure
 - `images/<Product Type>/<Style>/` - product images
+- `assets/sariya-mark.png` - SariyaBySari emblem used in the page header
 
 ## Verification performed
 
