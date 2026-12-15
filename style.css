@@ -333,17 +333,31 @@ h2 {
   }
 
   .result-count {
-    top: 8px;
-    left: 8px;
+    top: 7px;
+    left: 7px;
+    padding: 3px 6px;
+    font-size: 10px;
   }
 
   .product-inlay {
-    top: 40px;
-    left: 8px;
+    top: 34px;
+    left: 7px;
+    gap: 3px;
+  }
+
+  .inlay-item {
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+
+  .inlay-label {
+    font-size: 8px;
+    letter-spacing: 0.06em;
   }
 
   .inlay-value {
-    font-size: 12px;
+    font-size: clamp(9px, 2.7vw, 11px);
   }
 
   .site-brand {
@@ -358,6 +372,11 @@ h2 {
 
   .category-row {
     gap: 5px;
+  }
+
+  .category-row h2,
+  .style-filter-label {
+    font-size: 10px;
   }
 
   .category-list {
