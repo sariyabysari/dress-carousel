@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 
@@ -23,9 +23,8 @@
 
     <nav class="category-browser" aria-label="Browse dresses by category">
       <div class="category-row">
-        <h2>Browse Collection</h2>
+        <h2>Collections</h2>
         <div id="productTypeList" class="category-list"></div>
-        <span id="productCount" class="product-count" aria-live="polite"></span>
       </div>
       <div class="style-filter">
         <span class="style-filter-label">Styles</span>
@@ -36,6 +35,17 @@
     <div class="swiper">
       <div class="swiper-wrapper" id="swiperWrapper"></div>
       <div class="swiper-pagination"></div>
+      <p id="productCount" class="result-count" aria-live="polite"></p>
+      <div class="product-inlay" aria-live="polite">
+        <div class="inlay-item">
+          <span class="inlay-label">Material</span>
+          <span id="productMaterial" class="inlay-value"></span>
+        </div>
+        <div class="inlay-item">
+          <span class="inlay-label">Code</span>
+          <span id="productCode" class="inlay-value"></span>
+        </div>
+      </div>
       <button class="swiper-button-prev" type="button" aria-label="Previous dress">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="49"></circle>
@@ -50,15 +60,9 @@
       </button>
     </div>
 
-    <div class="dress-info" id="dressInfo" aria-live="polite">
-      <div class="info-row"><strong>Product Type:</strong> <span id="info-product-type"></span></div>
-      <div class="info-row"><strong>Style:</strong> <span id="info-style"></span></div>
-      <div class="info-row"><strong>Code:</strong> <span id="info-code"></span></div>
-      <div class="info-row"><strong>Material:</strong> <span id="info-material"></span></div>
-    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

@@ -1,8 +1,6 @@
 const wrapper = document.getElementById('swiperWrapper');
-const infoCode = document.getElementById('info-code');
-const infoProductType = document.getElementById('info-product-type');
-const infoMat = document.getElementById('info-material');
-const infoSty = document.getElementById('info-style');
+const productCode = document.getElementById('productCode');
+const productMaterial = document.getElementById('productMaterial');
 const productTypeList = document.getElementById('productTypeList');
 const styleList = document.getElementById('styleList');
 const productCount = document.getElementById('productCount');
@@ -216,17 +214,28 @@ function renderSelectedProducts() {
 
 function updateInfo(slide) {
   if (!slide) {
-    infoCode.textContent = '';
-    infoProductType.textContent = '';
-    infoMat.textContent = '';
-    infoSty.textContent = '';
+    productCode.textContent = '';
+    productMaterial.textContent = '';
+    syncCurrentProductSelection(null);
     return;
   }
 
-  infoCode.textContent = slide.id;
-  infoProductType.textContent = slide.productType;
-  infoMat.textContent = slide.material;
-  infoSty.textContent = slide.style;
+  productCode.textContent = slide.id;
+  productMaterial.textContent = slide.material;
+  syncCurrentProductSelection(slide);
+}
+
+function syncCurrentProductSelection(slide) {
+  const productType = slide?.productType ?? selectedProductType;
+  const style = slide?.style ?? selectedStyle;
+
+  productTypeList.querySelectorAll('.category-button').forEach(button => {
+    button.setAttribute('aria-current', String(productType !== 'All' && button.dataset.value === productType));
+  });
+
+  styleList.querySelectorAll('.category-button').forEach(button => {
+    button.setAttribute('aria-current', String(style !== 'All' && button.dataset.value === style));
+  });
 }
 
 init();
