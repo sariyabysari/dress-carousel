@@ -87,11 +87,19 @@ function isValidDress(dress) {
     && typeof dress.style === 'string';
 }
 
+function isValidCategory(category) {
+  return category
+    && typeof category.productType === 'string'
+    && category.productType.trim().length > 0
+    && Array.isArray(category.styles)
+    && category.styles.every(style => typeof style === 'string' && style.trim().length > 0);
+}
+
 async function init() {
   try {
     const [dressesResponse, categoriesResponse] = await Promise.all([
-      fetch('data/images.json', { cache: 'no-store' }),
-      fetch('data/categories.json', { cache: 'no-store' })
+      fetch('data/images.json'),
+      fetch('data/categories.json')
     ]);
 
     if (!dressesResponse.ok) {
@@ -111,8 +119,15 @@ async function init() {
       throw new Error('images.json contains invalid dress data');
     }
 
-    if (!Array.isArray(categories) || categories.length === 0) {
+    if (!Array.isArray(categories) || categories.length === 0 || !categories.every(isValidCategory)) {
       throw new Error('categories.json contains invalid category data');
+    }
+
+    const stylesByProductType = new Map(categories.map(category =>
+      [category.productType, new Set(category.styles)]
+    ));
+    if (dresses.some(dress => !stylesByProductType.get(dress.productType)?.has(dress.style))) {
+      throw new Error('images.json contains a product with an unknown category or style');
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -172,13 +187,20 @@ function renderSelectedProducts() {
     return;
   }
 
+  const hasMultipleSlides = filteredDresses.length > 1;
+  const shouldAutoplay = hasMultipleSlides
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   swiper = new Swiper('.swiper', {
-    loop: true,
-    autoplay: {
-      delay: 3000,
-      disableOnInteraction: false,
-      pauseOnMouseEnter: true
-    },
+    loop: hasMultipleSlides,
+    watchOverflow: true,
+    autoplay: shouldAutoplay
+      ? {
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true
+        }
+      : false,
     pagination: {
       el: '.swiper-pagination',
       clickable: true
@@ -202,6 +224,10 @@ function renderSelectedProducts() {
       init: instance => updateInfo(filteredDresses[instance.realIndex]),
       slideChange: instance => updateInfo(filteredDresses[instance.realIndex]),
       zoomChange: (instance, scale) => {
+        if (!shouldAutoplay) {
+          return;
+        }
+
         if (scale > 1) {
           instance.autoplay.pause();
         } else {
