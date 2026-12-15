@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 
@@ -24,11 +24,15 @@
     <nav class="category-browser" aria-label="Browse dresses by category">
       <div class="category-row">
         <h2>Collections</h2>
-        <div id="productTypeList" class="category-list"></div>
+        <div class="option-scroll">
+          <div id="productTypeList" class="category-list"></div>
+        </div>
       </div>
       <div class="style-filter">
         <span class="style-filter-label">Styles</span>
-        <div id="styleList" class="style-list" aria-label="Filter by style"></div>
+        <div class="option-scroll">
+          <div id="styleList" class="style-list" aria-label="Filter by style"></div>
+        </div>
       </div>
     </nav>
 
@@ -63,6 +67,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ const productCode = document.getElementById('productCode');
 const productMaterial = document.getElementById('productMaterial');
 const productTypeList = document.getElementById('productTypeList');
 const styleList = document.getElementById('styleList');
+const filterLists = [productTypeList, styleList];
 const productCount = document.getElementById('productCount');
 
 let dresses = [];
@@ -61,6 +62,18 @@ function renderStyleButtons() {
     styleList.appendChild(
       createButton(style, style, selectedStyle === style, () => selectStyle(style), 'category-button style-button')
     );
+  });
+
+  updateScrollHints();
+}
+
+function updateScrollHints() {
+  filterLists.forEach(list => {
+    const scrollContainer = list.parentElement;
+    const maxScrollLeft = list.scrollWidth - list.clientWidth;
+
+    scrollContainer.classList.toggle('can-scroll-left', list.scrollLeft > 1);
+    scrollContainer.classList.toggle('can-scroll-right', list.scrollLeft < maxScrollLeft - 1);
   });
 }
 
@@ -137,6 +150,11 @@ async function init() {
   }
 
   buildCategoryBrowser();
+  filterLists.forEach(list => {
+    list.addEventListener('scroll', updateScrollHints, { passive: true });
+  });
+  window.addEventListener('resize', updateScrollHints);
+  updateScrollHints();
 
   if (typeof Swiper !== 'function') {
     showError('Error loading the carousel library.');
