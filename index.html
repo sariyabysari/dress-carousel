@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SariyaBySari | Threads of Gold, Elegance untold ©</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -19,12 +22,15 @@
     </header>
 
     <nav class="category-browser" aria-label="Browse dresses by category">
-      <div class="category-heading">
+      <div class="category-row">
         <h2>Browse Collection</h2>
+        <div id="productTypeList" class="category-list"></div>
         <span id="productCount" class="product-count" aria-live="polite"></span>
       </div>
-      <div id="productTypeList" class="category-list"></div>
-      <div id="styleList" class="style-list" aria-label="Styles"></div>
+      <div class="style-filter">
+        <span class="style-filter-label">Styles</span>
+        <div id="styleList" class="style-list" aria-label="Filter by style"></div>
+      </div>
     </nav>
 
     <div class="swiper">
@@ -53,6 +59,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>

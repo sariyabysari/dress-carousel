@@ -23,10 +23,10 @@ function showError(message) {
   wrapper.appendChild(slide);
 }
 
-function createButton(label, value, selected, onClick) {
+function createButton(label, value, selected, onClick, className = 'category-button') {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'category-button';
+  button.className = className;
   button.textContent = label;
   button.dataset.value = value;
   button.setAttribute('aria-pressed', String(selected));
@@ -56,12 +56,12 @@ function renderStyleButtons() {
     : selectedCategory?.styles ?? [];
 
   styleList.replaceChildren(
-    createButton('All Styles', 'All', selectedStyle === 'All', () => selectStyle('All'))
+    createButton('All Styles', 'All', selectedStyle === 'All', () => selectStyle('All'), 'category-button style-button')
   );
 
   styles.forEach(style => {
     styleList.appendChild(
-      createButton(style, style, selectedStyle === style, () => selectStyle(style))
+      createButton(style, style, selectedStyle === style, () => selectStyle(style), 'category-button style-button')
     );
   });
 }
