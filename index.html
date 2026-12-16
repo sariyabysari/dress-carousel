@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 
@@ -25,13 +25,15 @@
       <div class="category-row">
         <h2>Collections</h2>
         <div class="option-scroll">
-          <div id="productTypeList" class="category-list"></div>
+          <div id="productTypeList" class="category-list" data-scroll-label="collections"></div>
+          <button class="scroll-arrow" type="button" aria-label="Scroll collections right">›</button>
         </div>
       </div>
       <div class="style-filter">
         <span class="style-filter-label">Styles</span>
         <div class="option-scroll">
-          <div id="styleList" class="style-list" aria-label="Filter by style"></div>
+          <div id="styleList" class="style-list" data-scroll-label="styles" aria-label="Filter by style"></div>
+          <button class="scroll-arrow" type="button" aria-label="Scroll styles right">›</button>
         </div>
       </div>
     </nav>
@@ -67,6 +69,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>

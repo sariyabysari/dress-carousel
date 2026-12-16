@@ -71,9 +71,18 @@ function updateScrollHints() {
   filterLists.forEach(list => {
     const scrollContainer = list.parentElement;
     const maxScrollLeft = list.scrollWidth - list.clientWidth;
+    const canScrollLeft = list.scrollLeft > 1;
+    const canScrollRight = list.scrollLeft < maxScrollLeft - 1;
+    const scrollButton = scrollContainer.querySelector('.scroll-arrow');
 
-    scrollContainer.classList.toggle('can-scroll-left', list.scrollLeft > 1);
-    scrollContainer.classList.toggle('can-scroll-right', list.scrollLeft < maxScrollLeft - 1);
+    scrollContainer.classList.toggle('can-scroll-left', canScrollLeft);
+    scrollContainer.classList.toggle('can-scroll-right', canScrollRight);
+    scrollButton.textContent = canScrollRight ? '›' : '‹';
+    scrollButton.setAttribute(
+      'aria-label',
+      `Scroll ${list.dataset.scrollLabel} ${canScrollRight ? 'right' : 'left'}`
+    );
+    scrollButton.disabled = !canScrollLeft && !canScrollRight;
   });
 }
 
@@ -152,6 +161,13 @@ async function init() {
   buildCategoryBrowser();
   filterLists.forEach(list => {
     list.addEventListener('scroll', updateScrollHints, { passive: true });
+    list.parentElement.querySelector('.scroll-arrow').addEventListener('click', () => {
+      const direction = list.parentElement.classList.contains('can-scroll-right') ? 1 : -1;
+      list.scrollBy({
+        left: direction * list.clientWidth * 0.75,
+        behavior: 'smooth'
+      });
+    });
   });
   window.addEventListener('resize', updateScrollHints);
   updateScrollHints();
